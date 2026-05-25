@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Perfil Demográfico Boyacá 2024</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --bg:#f3f6fa; --surface:#fff; --ink:#172033; --muted:#66758c; --line:#dde5ef;
+      --nav:#172033; --blue:#2563eb; --green:#169b62; --red:#c83b3b; --amber:#c77614;
+      --teal:#087f8c; --violet:#7c3aed; --soft-blue:#eaf1ff; --soft-green:#e9f8ef;
+      --soft-red:#fdecec; --soft-amber:#fff3dc; --soft-teal:#e2f7f8; --soft-violet:#f0eafe;
+      --shadow:0 10px 30px rgba(23,32,51,.08);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink)} button,input,select{font:inherit}
+    .app{min-height:100vh;display:grid;grid-template-columns:248px 1fr}
+    .sidebar{background:var(--nav);color:#cbd5e1;padding:18px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+    .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 18px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:12px}
+    .brand i{background:#2563eb;color:#fff;border-radius:8px;width:36px;height:36px;display:grid;place-items:center;font-size:20px}
+    .brand strong{display:block;color:#fff;font-size:14px} .brand span{font-size:12px;color:#94a3b8}
+    .nav-label{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#64748b;padding:14px 10px 6px}
+    .nav-btn{width:100%;border:0;background:transparent;color:#cbd5e1;display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;cursor:pointer;text-align:left}
+    .nav-btn i{font-size:19px;width:20px} .nav-btn:hover,.nav-btn.active{background:rgba(255,255,255,.08);color:#fff}
+    .main{min-width:0} .topbar{height:58px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:20}
+    .crumb{font-size:13px;color:var(--muted)} .pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 9px;background:var(--soft-blue);color:var(--blue);font-size:12px;font-weight:700}
+    .content{padding:24px;max-width:1480px;margin:0 auto;width:100%} .section{display:none} .section.active{display:block}
+    .header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px} h1{font-size:24px;margin:0 0 4px} h2{font-size:18px;margin:0} .lead{margin:0;color:var(--muted);font-size:13px}
+    .grid{display:grid;gap:14px} .kpis{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px} .two{grid-template-columns:minmax(0,1.25fr) minmax(320px,.75fr)} .three{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);overflow:hidden} .card-h{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px} .card-h i{color:var(--blue)}
+    .card-b{padding:16px} .kpi{position:relative;padding:16px;min-height:128px} .kpi .icon{width:38px;height:38px;border-radius:8px;display:grid;place-items:center;position:absolute;right:14px;top:14px;font-size:20px}
+    .label{font-size:11px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.06em} .value{font-variant-numeric:tabular-nums;font-size:29px;font-weight:800;margin:6px 0 4px} .desc{font-size:12px;color:var(--muted);line-height:1.45}
+    .chart{height:280px;position:relative} .chart.sm{height:220px} .chart.lg{height:340px} .map{height:430px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#e9eef5}
+    table{width:100%;border-collapse:collapse;font-size:12px} th{text-align:left;background:#f7f9fc;color:#526073;font-size:10px;text-transform:uppercase;letter-spacing:.05em} th,td{padding:9px 10px;border-bottom:1px solid var(--line)} td.num,th.num{text-align:right;font-variant-numeric:tabular-nums} tbody tr:hover{background:#fbfdff}
+    .table-wrap{max-height:390px;overflow:auto} .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px} .search{border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-width:230px}
+    .note{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px;color:#526073;font-size:12px;line-height:1.45} .warn{background:var(--soft-amber);border-color:#f3cf8a;color:#71500d}
+    .mini-list{display:grid;gap:8px} .metric-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)} .metric-row:last-child{border-bottom:0} .metric-row b{font-variant-numeric:tabular-nums}
+    .mobile-menu{display:none;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 10px}
+    @media (max-width: 980px){.app{grid-template-columns:1fr}.sidebar{position:fixed;inset:0 auto 0 0;width:280px;z-index:50;transform:translateX(-105%);transition:.2s}.sidebar.open{transform:none}.mobile-menu{display:inline-flex}.topbar{padding:0 14px}.content{padding:16px}.kpis,.two,.three{grid-template-columns:1fr}.header{align-items:flex-start;flex-direction:column}.map{height:360px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><i class="ti ti-chart-pie"></i><div><strong>DemoBoyacá</strong><span>Perfil 2024</span></div></div>
+    <div class="nav-label">Principal</div>
+    <button class="nav-btn active" data-section="resumen"><i class="ti ti-layout-dashboard"></i>Resumen general</button>
+    <button class="nav-btn" data-section="poblacion"><i class="ti ti-users"></i>Población</button>
+    <button class="nav-btn" data-section="fecundidad"><i class="ti ti-baby-carriage"></i>Fecundidad</button>
+    <button class="nav-btn" data-section="mortalidad"><i class="ti ti-heart-broken"></i>Mortalidad</button>
+    <div class="nav-label">Análisis</div>
+    <button class="nav-btn" data-section="causas"><i class="ti ti-list-details"></i>Causas</button>
+    <button class="nav-btn" data-section="vida"><i class="ti ti-chart-line"></i>Tabla de vida</button>
+    <button class="nav-btn" data-section="municipios"><i class="ti ti-map-pin"></i>Municipios</button>
+    <button class="nav-btn" data-section="mapas"><i class="ti ti-map-2"></i>Mapas</button>
+    <div class="nav-label">Sistema</div>
+    <button class="nav-btn" data-section="fuentes"><i class="ti ti-database"></i>Fuentes</button>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <button class="mobile-menu" id="menuBtn"><i class="ti ti-menu-2"></i></button>
+      <div class="crumb">Boyacá / Perfil demográfico / <strong id="currentCrumb">Resumen general</strong></div>
+      <span class="pill"><i class="ti ti-calendar"></i>2024</span>
+    </div>
+    <div class="content">
+      <section class="section active" id="resumen">
+        <div class="header"><div><h1>Perfil Demográfico Boyacá 2024</h1><p class="lead">Dashboard interactivo reconstruido con información del Excel oficial adjunto.</p></div><span class="pill"><i class="ti ti-file-spreadsheet"></i>Fuente Excel</span></div>
+        <div class="grid kpis" id="kpiResumen"></div>
+        <div class="grid two">
+          <div class="card"><div class="card-h"><h2><i class="ti ti-chart-bar"></i> Defunciones por grupo de edad y sexo</h2><span class="pill">Total</span></div><div class="card-b"><div class="chart lg"><canvas id="chartEdad"></canvas></div></div></div>
+          <div class="card"><div class="card-h"><h2><i class="ti ti-activity"></i> Indicadores clave</h2></div><div class="card-b"><div class="mini-list" id="keyMetrics"></div><div class="note warn">El tablero no inventa datos: cuando un indicador territorial requiere población municipal o geometría no disponible en el Excel, se reporta como dato requerido.</div></div></div>
+        </div>
+        <div class="grid two" style="margin-top:14px">
+          <div class="card"><div class="card-h"><h2><i class="ti ti-calendar-stats"></i> Defunciones por mes</h2></div><div class="card-b"><div class="chart sm"><canvas id="chartMes"></canvas></div></div></div>
+          <div class="card"><div class="card-h"><h2><i class="ti ti-ranking"></i> Principales causas</h2></div><div class="card-b"><div class="chart sm"><canvas id="chartTopCausas"></canvas></div></div></div>
+        </div>
+      </section>
+
+      <section class="section" id="poblacion">
+        <div class="header"><div><h1>Población</h1><p class="lead">Distribución por sexo y estructura usada para tasas específicas.</p></div></div>
+        <div class="grid three" id="kpiPoblacion"></div>
+        <div class="grid two" style="margin-top:14px">
+          <div class="card"><div class="card-h"><h2><i class="ti ti-gender-bigender"></i> Población por sexo</h2></div><div class="card-b"><div class="chart"><canvas id="chartSexo"></canvas></div></div></div>
+          <div class="card"><div class="card-h"><h2><i class="ti ti-table"></i> Población usada en mortalidad</h2></div><div class="card-b table-wrap"><table id="tblPoblacion"></table></div></div>
+        </div>
+      </section>
+
+      <section class="section" id="fecundidad">
+        <div class="header"><div><h1>Fecundidad</h1><p class="lead">Nacimientos, tasas específicas y reproducción calculadas desde el Excel.</p></div></div>
+        <div class="grid kpis" id="kpiFecundidad"></div>
+        <div class="grid two">
+          <div class="card"><div class="card-h"><h2><i class="ti ti-chart-area-line"></i> Tasas específicas de fecundidad</h2></div><div class="card-b"><div class="chart"><canvas id="chartTef"></canvas></div></div></div>
+          <div class="card"><div class="card-h"><h2><i class="ti ti-baby-carriage"></i> Nacimientos por edad de la madre</h2></div><div class="card-b table-wrap"><table id="tblFecundidad"></table></div></div>
+        </div>
+      </section>
+
+      <section class="section" id="mortalidad">
+        <div class="header"><div><h1>Mortalidad</h1><p class="lead">Mortalidad general, por sexo, por edad e infantil.</p></div></div>
+        <div class="grid kpis" id="kpiMortalidad"></div>
+        <div class="grid two">
+          <div class="card"><div class="card-h"><h2><i class="ti ti-chart-line"></i> TEM por edad y sexo</h2></div><div class="card-b"><div class="chart"><canvas id="chartTem"></canvas></div></div></div>
+          <div class="card"><div class="card-h"><h2><i class="ti ti-baby-bottle"></i> Mortalidad infantil</h2></div><div class="card-b table-wrap"><table id="tblInfantil"></table></div></div>
+        </div>
+      </section>
+
+      <section class="section" id="causas">
+        <div class="header"><div><h1>Causas de mortalidad</h1><p class="lead">17 principales causas reportadas en el Excel.</p></div></div>
+        <div class="grid two">
+          <div class="card"><div class="card-h"><h2><i class="ti ti-chart-bar"></i> Top 10 causas</h2></div><div class="card-b"><div class="chart lg"><canvas id="chartCausas"></canvas></div></div></div>
+          <div class="card"><div class="card-h"><h2><i class="ti ti-table"></i> Tabla de causas</h2></div><div class="card-b table-wrap"><table id="tblCausas"></table></div></div>
+        </div>
+      </section>
+
+      <section class="section" id="vida">
+        <div class="header"><div><h1>Tabla de vida</h1><p class="lead">Tabla combinada de Boyacá 2024. La tabla femenina incluida en fecundidad conserva inconsistencias en edades avanzadas y no se usa como indicador principal.</p></div></div>
+        <div class="grid two">
+          <div class="card"><div class="card-h"><h2><i class="ti ti-line"></i> Supervivientes y esperanza restante</h2></div><div class="card-b"><div class="chart"><canvas id="chartVida"></canvas></div></div></div>
+          <div class="card"><div class="card-h"><h2><i class="ti ti-table"></i> Tabla completa</h2></div><div class="card-b table-wrap"><table id="tblVida"></table></div></div>
+        </div>
+      </section>
+
+      <section class="section" id="municipios">
+        <div class="header"><div><h1>Municipios</h1><p class="lead">Ranking municipal disponible desde microdatos de defunciones. El Excel no incluye población municipal para calcular tasas territoriales.</p></div></div>
+        <div class="card"><div class="card-h"><h2><i class="ti ti-search"></i> Ranking por defunciones</h2><input class="search" id="munSearch" placeholder="Filtrar por municipio o código DANE"></div><div class="card-b table-wrap"><table id="tblMunicipios"></table></div></div>
+      </section>
+
+      <section class="section" id="mapas">
+        <div class="header"><div><h1>Mapas</h1><p class="lead">Visualización departamental con Leaflet. Carga únicamente `boyaca.geojson` simplificado y ajusta el zoom con `fitBounds()`.</p></div></div>
+        <div class="grid two">
+          <div class="card"><div class="card-h"><h2><i class="ti ti-map-2"></i> Boyacá</h2><select id="mapMetric" class="search"><option value="general">Mapa general</option><option value="fecundidad">Fecundidad</option><option value="mortalidad">Mortalidad</option></select></div><div class="card-b"><div id="map" class="map"></div><div class="note" id="mapNote" style="margin-top:10px"></div></div></div>
+          <div class="card"><div class="card-h"><h2><i class="ti ti-info-circle"></i> Información requerida</h2></div><div class="card-b"><div class="mini-list"><div class="metric-row"><span>GeoJSON departamental simplificado</span><b>boyaca.geojson</b></div><div class="metric-row"><span>Geometrías municipales</span><b>No usadas</b></div><div class="metric-row"><span>Zoom automático</span><b>fitBounds()</b></div><div class="metric-row"><span>Tasas municipales</span><b>Requieren población municipal</b></div></div><div class="note warn" style="margin-top:12px">Para mantener rendimiento móvil, el mapa pinta una sola geometría del departamento y muestra indicadores departamentales en tooltip/popup.</div></div></div>
+        </div>
+      </section>
+
+      <section class="section" id="fuentes">
+        <div class="header"><div><h1>Fuentes y auditoría</h1><p class="lead">Resumen de trazabilidad de datos usados en el tablero.</p></div></div>
+        <div class="grid two">
+          <div class="card"><div class="card-h"><h2><i class="ti ti-database"></i> Archivo fuente</h2></div><div class="card-b"><div class="mini-list" id="sourceList"></div></div></div>
+          <div class="card"><div class="card-h"><h2><i class="ti ti-checklist"></i> Validación</h2></div><div class="card-b table-wrap"><table id="tblValidacion"></table></div></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+const DATA = {"source":"Mortalidad_Fecundidad_Boyaca_2024_Julian_Toloza.xlsx","general":{"poblacion":{"hombres":634181,"mujeres":649044,"total":1283225},"defunciones":{"hombres":3949,"mujeres":3313,"total":7262},"tbm":{"hombres":6.226928905154838,"mujeres":5.104430516267002,"total":5.65917902160572},"nacimientos":{"hombres":5113,"mujeres":5149,"indeterminado":3,"total":10265},"esperanzaVida":81.504506,"temEstandarizada":4.528715},"fecundity":{"tbn":7.999377,"tgf":31.985219,"isf":1.076346,"emm":27.690165,"tbr":0.539373,"tnr":0.27568,"mujeres1549":319335,"nacimientosEdad":[{"grupo":"15-19","total":1185,"varones":595,"mujeres":590,"pobFem":50409},{"grupo":"20-24","total":2522,"varones":1239,"mujeres":1283,"pobFem":52067},{"grupo":"25-29","total":2794,"varones":1406,"mujeres":1388,"pobFem":48126},{"grupo":"30-34","total":2167,"varones":1100,"mujeres":1067,"pobFem":44472},{"grupo":"35-39","total":1230,"varones":600,"mujeres":630,"pobFem":42279},{"grupo":"40-44","total":296,"varones":145,"mujeres":151,"pobFem":42653},{"grupo":"45-49","total":20,"varones":10,"mujeres":10,"pobFem":39329}],"tef":[{"grupo":"15-19","tef":23.507707,"tefFem":11.704259},{"grupo":"20-24","tef":48.43759,"tefFem":24.641328},{"grupo":"25-29","tef":58.055937,"tefFem":28.840959},{"grupo":"30-34","tef":48.727289,"tefFem":23.992625},{"grupo":"35-39","tef":29.092457,"tefFem":14.901015},{"grupo":"40-44","tef":6.939723,"tefFem":3.540196},{"grupo":"45-49","tef":0.508531,"tefFem":0.254265}]},"ageMortality":[{"grupo":"0","pobH":8494,"defH":45,"tasaH":8.801095,"pobM":8103,"defM":29,"tasaM":5.632162,"pobTotal":16597,"defTotal":74,"tasaTotal":7.208962},{"grupo":"1","pobH":8630,"defH":4,"tasaH":0.463499,"pobM":8208,"defM":5,"tasaM":0.609162,"pobTotal":16838,"defTotal":9,"tasaTotal":0.534505},{"grupo":"2-4","pobH":26649,"defH":7,"tasaH":0.262674,"pobM":25272,"defM":3,"tasaM":0.118708,"pobTotal":51921,"defTotal":10,"tasaTotal":0.1926},{"grupo":"5-9","pobH":46548,"defH":15,"tasaH":0.322248,"pobM":43992,"defM":5,"tasaM":0.113657,"pobTotal":90540,"defTotal":20,"tasaTotal":0.220897},{"grupo":"10-14","pobH":49678,"defH":15,"tasaH":0.301945,"pobM":46894,"defM":8,"tasaM":0.170598,"pobTotal":96572,"defTotal":23,"tasaTotal":0.238164},{"grupo":"15-19","pobH":53358,"defH":51,"tasaH":0.955808,"pobM":50409,"defM":24,"tasaM":0.476105,"pobTotal":103767,"defTotal":75,"tasaTotal":0.722773},{"grupo":"20-24","pobH":54784,"defH":64,"tasaH":1.168224,"pobM":52067,"defM":21,"tasaM":0.403326,"pobTotal":106851,"defTotal":85,"tasaTotal":0.7955},{"grupo":"25-29","pobH":50072,"defH":85,"tasaH":1.697556,"pobM":48126,"defM":22,"tasaM":0.457133,"pobTotal":98198,"defTotal":107,"tasaTotal":1.089635},{"grupo":"30-34","pobH":44448,"defH":79,"tasaH":1.777358,"pobM":44472,"defM":32,"tasaM":0.719554,"pobTotal":88920,"defTotal":111,"tasaTotal":1.248313},{"grupo":"35-39","pobH":40764,"defH":98,"tasaH":2.404082,"pobM":42279,"defM":44,"tasaM":1.040706,"pobTotal":83043,"defTotal":142,"tasaTotal":1.709957},{"grupo":"40-44","pobH":40742,"defH":79,"tasaH":1.939031,"pobM":42653,"defM":60,"tasaM":1.406701,"pobTotal":83395,"defTotal":139,"tasaTotal":1.666767},{"grupo":"45-49","pobH":37785,"defH":118,"tasaH":3.122932,"pobM":39329,"defM":74,"tasaM":1.881563,"pobTotal":77114,"defTotal":192,"tasaTotal":2.48982},{"grupo":"50-54","pobH":35331,"defH":120,"tasaH":3.396451,"pobM":37137,"defM":82,"tasaM":2.20804,"pobTotal":72468,"defTotal":202,"tasaTotal":2.787437},{"grupo":"55-59","pobH":33693,"defH":204,"tasaH":6.05467,"pobM":35772,"defM":122,"tasaM":3.410489,"pobTotal":69465,"defTotal":326,"tasaTotal":4.693011},{"grupo":"60-64","pobH":30038,"defH":238,"tasaH":7.923297,"pobM":32853,"defM":162,"tasaM":4.931057,"pobTotal":62891,"defTotal":400,"tasaTotal":6.360211},{"grupo":"65-69","pobH":24604,"defH":345,"tasaH":14.02211,"pobM":27970,"defM":234,"tasaM":8.366107,"pobTotal":52574,"defTotal":579,"tasaTotal":11.013048},{"grupo":"70-74","pobH":19120,"defH":431,"tasaH":22.541841,"pobM":22502,"defM":292,"tasaM":12.976624,"pobTotal":41622,"defTotal":723,"tasaTotal":17.370621},{"grupo":"75-79","pobH":13317,"defH":477,"tasaH":35.818878,"pobM":16903,"defM":364,"tasaM":21.534639,"pobTotal":30220,"defTotal":841,"tasaTotal":27.829252},{"grupo":"80-84","pobH":8742,"defH":548,"tasaH":62.685884,"pobM":11907,"defM":462,"tasaM":38.800705,"pobTotal":20649,"defTotal":1010,"tasaTotal":48.91278},{"grupo":"85 y más","pobH":7384,"defH":926,"tasaH":125.406284,"pobM":12196,"defM":1268,"tasaM":103.968514,"pobTotal":19580,"defTotal":2194,"tasaTotal":112.053115}],"infantMortality":[{"edad":"Menor de 1 hora","hombres":2,"mujeres":2,"indefinido":0,"total":4,"porcentaje":5.41},{"edad":"Menor de 1 día","hombres":9,"mujeres":1,"indefinido":0,"total":10,"porcentaje":13.51},{"edad":"De 1 a 6 días","hombres":11,"mujeres":5,"indefinido":0,"total":16,"porcentaje":21.62},{"edad":"De 7 a 27 días","hombres":11,"mujeres":12,"indefinido":0,"total":23,"porcentaje":31.08},{"edad":"De 28 a 29 días","hombres":0,"mujeres":0,"indefinido":0,"total":0,"porcentaje":0},{"edad":"De 1 a 5 meses","hombres":7,"mujeres":5,"indefinido":0,"total":12,"porcentaje":16.22},{"edad":"De 6 a 11 meses","hombres":5,"mujeres":4,"indefinido":0,"total":9,"porcentaje":12.16}],"causes":[{"causa":"303 Enfermedades isquémicas del corazón","total":1450,"porcentaje":19.97,"tasa1000":1.129966},{"causa":"605 Enfermedades crónicas de las vías respiratorias inferiores","total":728,"porcentaje":10.02,"tasa1000":0.567321},{"causa":"307 Enfermedades cerebrovasculares","total":398,"porcentaje":5.48,"tasa1000":0.310156},{"causa":"302 Enfermedades hipertensivas ","total":331,"porcentaje":4.56,"tasa1000":0.257944},{"causa":"609 Resto de enfermedades del sistema digestivo","total":269,"porcentaje":3.7,"tasa1000":0.209628},{"causa":"614 Resto de las enfermedades","total":267,"porcentaje":3.68,"tasa1000":0.20807},{"causa":"108 Infecciones respiratorias agudas ","total":253,"porcentaje":3.48,"tasa1000":0.19716},{"causa":"203 Tumor maligno de los órganos digestivos y del peritoneo, excepto estómago y colon ","total":248,"porcentaje":3.42,"tasa1000":0.193263},{"causa":"501 Accidentes de transporte terrestre","total":219,"porcentaje":3.02,"tasa1000":0.170664},{"causa":"601  Diabetes mellitus","total":211,"porcentaje":2.91,"tasa1000":0.164429},{"causa":"304 Enfermedad cardiopulmonar, enfermedades de la circulación pulmonar y otras formas de enfermedad del corazón ","total":196,"porcentaje":2.7,"tasa1000":0.15274},{"causa":"201 Tumor maligno del estómago ","total":178,"porcentaje":2.45,"tasa1000":0.138713},{"causa":"214 Tumores malignos de otras localizaciones y de las no especificadas","total":174,"porcentaje":2.4,"tasa1000":0.135596},{"causa":"604  Enfermedades del sistema nervioso, excepto meningitis ","total":155,"porcentaje":2.13,"tasa1000":0.120789},{"causa":"610 Enfermedades del sistema urinario","total":154,"porcentaje":2.12,"tasa1000":0.12001},{"causa":"608 Cirrosis y ciertas otras enfermedades crónicas del hígado ","total":134,"porcentaje":1.85,"tasa1000":0.104424},{"causa":"309  Las demás enfermedades del sistema circulatorio","total":130,"porcentaje":1.79,"tasa1000":0.101307}],"lifeTable":[{"edad":"0","nPx":16597,"nDx":74,"nmx":0.007209,"nqx":0.007209,"ndx":720.896249,"lx":100000,"npx":0.992791,"nLx":99351.193376,"Tx":8150450.568681,"ex":81.504506},{"edad":"1","nPx":68759,"nDx":19,"nmx":0.000276,"nqx":0.001105,"ndx":109.662657,"lx":99279.103751,"npx":0.998895,"nLx":396853.224626,"Tx":8051099.375305,"ex":81.095609},{"edad":"5","nPx":90540,"nDx":20,"nmx":0.000221,"nqx":0.001104,"ndx":109.470627,"lx":99169.441094,"npx":0.998896,"nLx":495573.528902,"Tx":7654246.150679,"ex":77.183516},{"edad":"10","nPx":96572,"nDx":23,"nmx":0.000238,"nqx":0.00119,"ndx":117.892534,"lx":99059.970467,"npx":0.99881,"nLx":495005.120999,"Tx":7158672.621777,"ex":72.266048},{"edad":"15","nPx":103767,"nDx":75,"nmx":0.000723,"nqx":0.003607,"ndx":356.918452,"lx":98942.077933,"npx":0.996393,"nLx":493818.093534,"Tx":6663667.500778,"ex":67.349177},{"edad":"20","nPx":106851,"nDx":85,"nmx":0.000796,"nqx":0.00397,"ndx":391.344322,"lx":98585.159481,"npx":0.99603,"nLx":491947.4366,"Tx":6169849.407243,"ex":62.583957},{"edad":"25","nPx":98198,"nDx":107,"nmx":0.00109,"nqx":0.005433,"ndx":533.523834,"lx":98193.815159,"npx":0.994567,"nLx":489635.26621,"Tx":5677901.970643,"ex":57.823418},{"edad":"30","nPx":88920,"nDx":111,"nmx":0.001248,"nqx":0.006222,"ndx":607.656736,"lx":97660.291325,"npx":0.993778,"nLx":486782.314785,"Tx":5188266.704433,"ex":53.125653},{"edad":"35","nPx":83043,"nDx":142,"nmx":0.00171,"nqx":0.008513,"ndx":826.247279,"lx":97052.634589,"npx":0.991487,"nLx":483197.554749,"Tx":4701484.389648,"ex":48.442625},{"edad":"40","nPx":83395,"nDx":139,"nmx":0.001667,"nqx":0.008299,"ndx":798.60691,"lx":96226.38731,"npx":0.991701,"nLx":479135.419276,"Tx":4218286.834899,"ex":43.837111},{"edad":"45","nPx":77114,"nDx":192,"nmx":0.00249,"nqx":0.012372,"ndx":1180.641147,"lx":95427.7804,"npx":0.987628,"nLx":474187.299132,"Tx":3739151.415623,"ex":39.183049},{"edad":"50","nPx":72468,"nDx":202,"nmx":0.002787,"nqx":0.013841,"ndx":1304.449737,"lx":94247.139253,"npx":0.986159,"nLx":467974.571922,"Tx":3264964.11649,"ex":34.642581},{"edad":"55","nPx":69465,"nDx":326,"nmx":0.004693,"nqx":0.023193,"ndx":2155.614455,"lx":92942.689516,"npx":0.976807,"nLx":459324.411442,"Tx":2796989.544568,"ex":30.093701},{"edad":"60","nPx":62891,"nDx":400,"nmx":0.00636,"nqx":0.031303,"ndx":2841.936268,"lx":90787.075061,"npx":0.968697,"nLx":446830.534633,"Tx":2337665.133127,"ex":25.748876},{"edad":"65","nPx":52574,"nDx":579,"nmx":0.011013,"nqx":0.05359,"ndx":4712.960151,"lx":87945.138792,"npx":0.94641,"nLx":427943.293584,"Tx":1890834.598494,"ex":21.50016},{"edad":"70","nPx":41622,"nDx":723,"nmx":0.017371,"nqx":0.083238,"ndx":6928.109368,"lx":83232.178641,"npx":0.916762,"nLx":398840.619787,"Tx":1462891.304909,"ex":17.57603},{"edad":"75","nPx":30220,"nDx":841,"nmx":0.027829,"nqx":0.130095,"ndx":9926.788191,"lx":76304.069274,"npx":0.869905,"nLx":356703.375891,"Tx":1064050.685122,"ex":13.944875},{"edad":"80","nPx":20649,"nDx":1010,"nmx":0.048913,"nqx":0.217917,"ndx":14464.713449,"lx":66377.281083,"npx":0.782083,"nLx":295724.621791,"Tx":707347.309232,"ex":10.656467},{"edad":"85","nPx":12398,"nDx":1019,"nmx":0.082191,"nqx":0.340905,"ndx":17697.268883,"lx":51912.567634,"npx":0.659095,"nLx":215319.665961,"Tx":411622.68744,"ex":7.929153},{"edad":"90","nPx":5492,"nDx":786,"nmx":0.143117,"nqx":0.527022,"ndx":18032.201165,"lx":34215.298751,"npx":0.472978,"nLx":125995.990839,"Tx":196303.02148,"ex":5.737288},{"edad":"95 y más","nPx":1690,"nDx":389,"nmx":0.230178,"nqx":1,"ndx":16183.097585,"lx":16183.097585,"npx":0,"nLx":70307.03064,"Tx":70307.03064,"ex":4.344473}],"monthly":[{"mes":"Ene","defunciones":618},{"mes":"Feb","defunciones":561},{"mes":"Mar","defunciones":581},{"mes":"Abr","defunciones":565},{"mes":"May","defunciones":585},{"mes":"Jun","defunciones":670},{"mes":"Jul","defunciones":665},{"mes":"Ago","defunciones":603},{"mes":"Sep","defunciones":554},{"mes":"Oct","defunciones":581},{"mes":"Nov","defunciones":603},{"mes":"Dic","defunciones":676}],"municipalities":[{"codigoDane":"15001","municipio":"Tunja","defunciones":1864},{"codigoDane":"15759","municipio":"Sogamoso","defunciones":775},{"codigoDane":"15238","municipio":"Duitama","defunciones":763},{"codigoDane":"15176","municipio":"Chiquinquirá","defunciones":318},{"codigoDane":"15469","municipio":"Moniquirá","defunciones":214},{"codigoDane":"15572","municipio":"Puerto Boyacá","defunciones":183},{"codigoDane":"15753","municipio":"Soatá","defunciones":123},{"codigoDane":"15322","municipio":"Guateque","defunciones":105},{"codigoDane":"15299","municipio":"Garagoa","defunciones":103},{"codigoDane":"15516","municipio":"Paipa","defunciones":103},{"codigoDane":"15455","municipio":"Miraflores","defunciones":66},{"codigoDane":"15407","municipio":"Villa de Leyva","defunciones":49},{"codigoDane":"15599","municipio":"Ramiriquí","defunciones":47},{"codigoDane":"15047","municipio":"Aquitania","defunciones":46},{"codigoDane":"15861","municipio":"Ventaquemada","defunciones":43},{"codigoDane":"15755","municipio":"Socotá","defunciones":41},{"codigoDane":"15646","municipio":"Samacá","defunciones":38},{"codigoDane":"15757","municipio":"Socha","defunciones":38},{"codigoDane":"15204","municipio":"Cómbita","defunciones":36},{"codigoDane":"15763","municipio":"Sotaquirá","defunciones":33},{"codigoDane":"15183","municipio":"Chita","defunciones":32},{"codigoDane":"15686","municipio":"Santana","defunciones":32},{"codigoDane":"15804","municipio":"Tibaná","defunciones":30},{"codigoDane":"15367","municipio":"Jenesano","defunciones":28},{"codigoDane":"15835","municipio":"Turmequé","defunciones":28},{"codigoDane":"15693","municipio":"Santa Rosa de Viterbo","defunciones":28},{"codigoDane":"15681","municipio":"San Pablo de Borbur","defunciones":28},{"codigoDane":"15425","municipio":"Macanal","defunciones":27},{"codigoDane":"15764","municipio":"Soracá","defunciones":26},{"codigoDane":"15632","municipio":"Saboyá","defunciones":26},{"codigoDane":"15491","municipio":"Nobsa","defunciones":26},{"codigoDane":"15087","municipio":"Belén","defunciones":25},{"codigoDane":"15842","municipio":"Úmbita","defunciones":25},{"codigoDane":"15667","municipio":"San Luis de Gaceno","defunciones":24},{"codigoDane":"15244","municipio":"El Cocuy","defunciones":24},{"codigoDane":"15806","municipio":"Tibasosa","defunciones":23},{"codigoDane":"15332","municipio":"Güicán","defunciones":23},{"codigoDane":"15109","municipio":"Buenavista","defunciones":22},{"codigoDane":"15814","municipio":"Toca","defunciones":22},{"codigoDane":"15696","municipio":"Santa Sofía","defunciones":22},{"codigoDane":"15480","municipio":"Muzo","defunciones":22},{"codigoDane":"15542","municipio":"Pesca","defunciones":21},{"codigoDane":"15507","municipio":"Otanche","defunciones":21},{"codigoDane":"15476","municipio":"Motavita","defunciones":21},{"codigoDane":"15511","municipio":"Pachavita","defunciones":21},{"codigoDane":"15673","municipio":"San Mateo","defunciones":19},{"codigoDane":"15224","municipio":"Cucaita","defunciones":19},{"codigoDane":"15223","municipio":"Cubará","defunciones":19},{"codigoDane":"15837","municipio":"Tuta","defunciones":19},{"codigoDane":"15272","municipio":"Firavitoba","defunciones":19},{"codigoDane":"15790","municipio":"Tasco","defunciones":18},{"codigoDane":"15368","municipio":"Jericó","defunciones":18},{"codigoDane":"15464","municipio":"Mongua","defunciones":18},{"codigoDane":"15897","municipio":"Zetaquira","defunciones":18},{"codigoDane":"15325","municipio":"Guayatá","defunciones":16},{"codigoDane":"15600","municipio":"Ráquira","defunciones":16},{"codigoDane":"15189","municipio":"Ciénega","defunciones":16},{"codigoDane":"15820","municipio":"Tópaga","defunciones":16},{"codigoDane":"15531","municipio":"Pauna","defunciones":16},{"codigoDane":"15097","municipio":"Boavita","defunciones":15},{"codigoDane":"15798","municipio":"Tenza","defunciones":14},{"codigoDane":"15740","municipio":"Siachoque","defunciones":14},{"codigoDane":"15466","municipio":"Monguí","defunciones":14},{"codigoDane":"15104","municipio":"Boyacá","defunciones":14},{"codigoDane":"15162","municipio":"Cerinza","defunciones":14},{"codigoDane":"15638","municipio":"Sáchica","defunciones":14},{"codigoDane":"15776","municipio":"Sutamarchán","defunciones":14},{"codigoDane":"15442","municipio":"Maripí","defunciones":14},{"codigoDane":"15276","municipio":"Floresta","defunciones":13},{"codigoDane":"15131","municipio":"Caldas","defunciones":13},{"codigoDane":"15185","municipio":"Chitaraque","defunciones":13},{"codigoDane":"15296","municipio":"Gámeza","defunciones":13},{"codigoDane":"15822","municipio":"Tota","defunciones":13},{"codigoDane":"15293","municipio":"Gachantivá","defunciones":13},{"codigoDane":"15720","municipio":"Sativanorte","defunciones":13},{"codigoDane":"15774","municipio":"Susacón","defunciones":12},{"codigoDane":"15212","municipio":"Coper","defunciones":12},{"codigoDane":"15494","municipio":"Nuevo Colón","defunciones":12},{"codigoDane":"15218","municipio":"Covarachía","defunciones":12},{"codigoDane":"15106","municipio":"Briceño","defunciones":12},{"codigoDane":"15808","municipio":"Tinjacá","defunciones":11},{"codigoDane":"15380","municipio":"La Capilla","defunciones":11},{"codigoDane":"15172","municipio":"Chinavita","defunciones":11},{"codigoDane":"15580","municipio":"Quípama","defunciones":11},{"codigoDane":"15135","municipio":"Campohermoso","defunciones":10},{"codigoDane":"15377","municipio":"Labranzagrande","defunciones":10},{"codigoDane":"15051","municipio":"Arcabuco","defunciones":10},{"codigoDane":"15537","municipio":"Paz de Río","defunciones":10},{"codigoDane":"15761","municipio":"Somondoco","defunciones":10},{"codigoDane":"15248","municipio":"El Espino","defunciones":10},{"codigoDane":"15092","municipio":"Betéitiva","defunciones":9},{"codigoDane":"15778","municipio":"Sutatenza","defunciones":9},{"codigoDane":"15839","municipio":"Tutazá","defunciones":9},{"codigoDane":"15621","municipio":"Rondón","defunciones":9},{"codigoDane":"15816","municipio":"Togüí","defunciones":9},{"codigoDane":"15514","municipio":"Páez","defunciones":9},{"codigoDane":"15664","municipio":"San José de Pare","defunciones":9},{"codigoDane":"15403","municipio":"La Uvita","defunciones":9},{"codigoDane":"15676","municipio":"San Miguel de Sema","defunciones":8},{"codigoDane":"15187","municipio":"Chivatá","defunciones":8},{"codigoDane":"15215","municipio":"Corrales","defunciones":8},{"codigoDane":"15226","municipio":"Cuítiva","defunciones":8},{"codigoDane":"15236","municipio":"Chivor","defunciones":7},{"codigoDane":"15180","municipio":"Chiscas","defunciones":7},{"codigoDane":"15690","municipio":"Santa María","defunciones":7},{"codigoDane":"15500","municipio":"Oicatá","defunciones":7},{"codigoDane":"15762","municipio":"Sora","defunciones":7},{"codigoDane":"15879","municipio":"Viracachá","defunciones":6},{"codigoDane":"15090","municipio":"Berbeo","defunciones":6},{"codigoDane":"15533","municipio":"Paya","defunciones":5},{"codigoDane":"15232","municipio":"Chíquiza","defunciones":5},{"codigoDane":"15550","municipio":"Pisba","defunciones":5},{"codigoDane":"15660","municipio":"San Eduardo","defunciones":4},{"codigoDane":"15810","municipio":"Tipacoque","defunciones":4},{"codigoDane":"15362","municipio":"Iza","defunciones":4},{"codigoDane":"15723","municipio":"Sativasur","defunciones":4},{"codigoDane":"15518","municipio":"Pajarito","defunciones":4},{"codigoDane":"15401","municipio":"La Victoria","defunciones":3},{"codigoDane":"15317","municipio":"Guacamayas","defunciones":2},{"codigoDane":"15022","municipio":"Almeida","defunciones":2},{"codigoDane":"15114","municipio":"Busbanzá","defunciones":2},{"codigoDane":"15832","municipio":"Tununguá","defunciones":2}]};
+const fmt = new Intl.NumberFormat('es-CO');
+const dec = (n, d=2) => Number(n).toLocaleString('es-CO', {maximumFractionDigits:d, minimumFractionDigits:d});
+const one = (n) => Number(n).toLocaleString('es-CO', {maximumFractionDigits:1, minimumFractionDigits:1});
+const charts = {};
+
+function kpi(label, value, desc, icon, color) {
+  return `<div class="card kpi"><div class="icon" style="background:var(--soft-${color});color:var(--${color})"><i class="${icon}"></i></div><div class="label">${label}</div><div class="value">${value}</div><div class="desc">${desc}</div></div>`;
+}
+function renderTable(id, headers, rows) {
+  document.getElementById(id).innerHTML = `<thead><tr>${headers.map(h=>`<th class="${h.num?'num':''}">${h.label}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${headers.map(h=>`<td class="${h.num?'num':''}">${r[h.key] ?? ''}</td>`).join('')}</tr>`).join('')}</tbody>`;
+}
+function makeChart(id, type, data, options={}) {
+  if (charts[id]) charts[id].destroy();
+  charts[id] = new Chart(document.getElementById(id), {
+    type, data,
+    options: Object.assign({responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom'}}, scales:{x:{grid:{display:false}}, y:{beginAtZero:true}}}, options)
+  });
+}
+function topLabel(s) { return s.replace(/^\d+\s*/, '').slice(0, 42); }
+
+function initStatic() {
+  const g = DATA.general, f = DATA.fecundity;
+  document.getElementById('kpiResumen').innerHTML = [
+    kpi('Población total', fmt.format(g.poblacion.total), `${fmt.format(g.poblacion.hombres)} H · ${fmt.format(g.poblacion.mujeres)} M`, 'ti ti-users', 'blue'),
+    kpi('Nacimientos 2024', fmt.format(g.nacimientos.total), `TBN ${dec(f.tbn,2)}‰ · ISF ${dec(f.isf,3)}`, 'ti ti-baby-carriage', 'green'),
+    kpi('Defunciones 2024', fmt.format(g.defunciones.total), `TBM ${dec(g.tbm.total,2)}‰ · H ${dec(g.tbm.hombres,2)} · M ${dec(g.tbm.mujeres,2)}`, 'ti ti-heart-broken', 'red'),
+    kpi('Esperanza de vida', dec(g.esperanzaVida,1), 'años al nacer · ambos sexos', 'ti ti-clock', 'violet')
+  ].join('');
+  document.getElementById('keyMetrics').innerHTML = [
+    ['TGF', `${dec(f.tgf,2)} por 1.000 mujeres 15-49`],
+    ['EMM', `${dec(f.emm,2)} años`],
+    ['TBR', dec(f.tbr,3)],
+    ['TNR', dec(f.tnr,3)],
+    ['TEM estandarizada directa', `${dec(g.temEstandarizada,2)} por 1.000`],
+  ].map(([a,b])=>`<div class="metric-row"><span>${a}</span><b>${b}</b></div>`).join('');
+  document.getElementById('kpiPoblacion').innerHTML = [
+    kpi('Total', fmt.format(g.poblacion.total), 'Población a 30/06/2024', 'ti ti-users', 'blue'),
+    kpi('Hombres', fmt.format(g.poblacion.hombres), `${dec(g.poblacion.hombres/g.poblacion.total*100,1)}% del total`, 'ti ti-gender-male', 'teal'),
+    kpi('Mujeres', fmt.format(g.poblacion.mujeres), `${dec(g.poblacion.mujeres/g.poblacion.total*100,1)}% del total`, 'ti ti-gender-female', 'violet')
+  ].join('');
+  document.getElementById('kpiFecundidad').innerHTML = [
+    kpi('TBN', `${dec(f.tbn,2)}‰`, 'Tasa bruta de natalidad', 'ti ti-chart-dots', 'green'),
+    kpi('TGF', dec(f.tgf,2), 'por 1.000 mujeres 15-49', 'ti ti-chart-area-line', 'blue'),
+    kpi('ISF', dec(f.isf,3), 'hijos por mujer', 'ti ti-baby-carriage', 'violet'),
+    kpi('EMM', dec(f.emm,2), 'edad media de maternidad', 'ti ti-calendar-heart', 'amber')
+  ].join('');
+  document.getElementById('kpiMortalidad').innerHTML = [
+    kpi('TBM total', `${dec(g.tbm.total,2)}‰`, 'Tasa bruta de mortalidad', 'ti ti-heart-broken', 'red'),
+    kpi('TBM hombres', `${dec(g.tbm.hombres,2)}‰`, `${fmt.format(g.defunciones.hombres)} defunciones`, 'ti ti-gender-male', 'blue'),
+    kpi('TBM mujeres', `${dec(g.tbm.mujeres,2)}‰`, `${fmt.format(g.defunciones.mujeres)} defunciones`, 'ti ti-gender-female', 'violet'),
+    kpi('TEM estándar', `${dec(g.temEstandarizada,2)}‰`, 'Estandarización directa', 'ti ti-scale', 'amber')
+  ].join('');
+  document.getElementById('sourceList').innerHTML = [
+    ['Excel usado', DATA.source], ['Hojas usadas', 'TBM, TEM, FECUNDIDAD, TMI, MxC, TablaVida, BOYACA'], ['GeoJSON mapa', 'boyaca.geojson (requerido junto al HTML)'], ['Regla territorial', 'Sin geometrías municipales']
+  ].map(([a,b])=>`<div class="metric-row"><span>${a}</span><b>${b}</b></div>`).join('');
+
+  renderTables();
+  renderCharts();
+}
+
+function renderTables() {
+  renderTable('tblPoblacion', [
+    {key:'grupo', label:'Edad'}, {key:'pobH', label:'Pob. H', num:true}, {key:'pobM', label:'Pob. M', num:true}, {key:'pobTotal', label:'Total', num:true}, {key:'defTotal', label:'Def.', num:true}, {key:'tasaTotal', label:'TEM*1000', num:true}
+  ], DATA.ageMortality.map(r=>({...r, pobH:fmt.format(r.pobH), pobM:fmt.format(r.pobM), pobTotal:fmt.format(r.pobTotal), defTotal:fmt.format(r.defTotal), tasaTotal:dec(r.tasaTotal,2)})));
+  renderTable('tblFecundidad', [
+    {key:'grupo', label:'Edad'}, {key:'total', label:'Total', num:true}, {key:'varones', label:'Varones', num:true}, {key:'mujeres', label:'Mujeres', num:true}, {key:'pobFem', label:'Pob. fem.', num:true}
+  ], DATA.fecundity.nacimientosEdad.map(r=>({...r, total:fmt.format(r.total), varones:fmt.format(r.varones), mujeres:fmt.format(r.mujeres), pobFem:fmt.format(r.pobFem)})));
+  renderTable('tblInfantil', [
+    {key:'edad', label:'Edad'}, {key:'hombres', label:'H', num:true}, {key:'mujeres', label:'M', num:true}, {key:'total', label:'Total', num:true}, {key:'porcentaje', label:'%', num:true}
+  ], DATA.infantMortality.map(r=>({...r, porcentaje:dec(r.porcentaje,2)+'%'})));
+  renderTable('tblCausas', [
+    {key:'causa', label:'Causa'}, {key:'total', label:'Total', num:true}, {key:'porcentaje', label:'%', num:true}, {key:'tasa1000', label:'Tasa *1000', num:true}
+  ], DATA.causes.map(r=>({...r, total:fmt.format(r.total), porcentaje:dec(r.porcentaje,2)+'%', tasa1000:dec(r.tasa1000,3)})));
+  renderTable('tblVida', [
+    {key:'edad', label:'Edad'}, {key:'nPx', label:'nPx', num:true}, {key:'nDx', label:'nDx', num:true}, {key:'nqx', label:'nqx', num:true}, {key:'lx', label:'lx', num:true}, {key:'nLx', label:'nLx', num:true}, {key:'Tx', label:'Tx', num:true}, {key:'ex', label:'ex', num:true}
+  ], DATA.lifeTable.map(r=>({...r, nPx:fmt.format(r.nPx), nDx:fmt.format(r.nDx), nqx:dec(r.nqx,4), lx:fmt.format(Math.round(r.lx)), nLx:fmt.format(Math.round(r.nLx)), Tx:fmt.format(Math.round(r.Tx)), ex:dec(r.ex,2)})));
+  renderMunicipios(DATA.municipalities);
+  renderTable('tblValidacion', [
+    {key:'indicador', label:'Indicador'}, {key:'valor', label:'Valor usado'}, {key:'fuente', label:'Fuente Excel'}, {key:'estado', label:'Estado'}
+  ], [
+    {indicador:'Población total', valor:fmt.format(DATA.general.poblacion.total), fuente:'TBM_Dpto 2024', estado:'Correcto'},
+    {indicador:'Nacimientos', valor:fmt.format(DATA.general.nacimientos.total), fuente:'TEM_Dpto_EyS / FECUNDIDAD', estado:'Correcto'},
+    {indicador:'Defunciones', valor:fmt.format(DATA.general.defunciones.total), fuente:'TBM_Dpto 2024 / BOYACA', estado:'Correcto'},
+    {indicador:'Esperanza de vida', valor:dec(DATA.general.esperanzaVida,2), fuente:'TablaVida', estado:'Correcto'},
+    {indicador:'Badge 635 casos', valor:'Eliminado', fuente:'No identificado', estado:'Corregido'}
+  ]);
+}
+function renderMunicipios(rows) {
+  renderTable('tblMunicipios', [
+    {key:'rank', label:'#', num:true}, {key:'codigoDane', label:'Código DANE'}, {key:'municipio', label:'Municipio'}, {key:'defunciones', label:'Defunciones', num:true}
+  ], rows.map((r,i)=>({rank:i+1, codigoDane:r.codigoDane, municipio:r.municipio, defunciones:fmt.format(r.defunciones)})));
+}
+
+function renderCharts() {
+  const ages = DATA.ageMortality.map(r=>r.grupo);
+  makeChart('chartEdad','bar',{labels:ages,datasets:[{label:'Hombres',data:DATA.ageMortality.map(r=>r.defH),backgroundColor:'#2563eb'},{label:'Mujeres',data:DATA.ageMortality.map(r=>r.defM),backgroundColor:'#7c3aed'}]},{scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true}}});
+  makeChart('chartMes','line',{labels:DATA.monthly.map(r=>r.mes),datasets:[{label:'Defunciones',data:DATA.monthly.map(r=>r.defunciones),borderColor:'#c83b3b',backgroundColor:'rgba(200,59,59,.12)',fill:true,tension:.35}]});
+  makeChart('chartTopCausas','bar',{labels:DATA.causes.slice(0,6).map(r=>topLabel(r.causa)),datasets:[{label:'Defunciones',data:DATA.causes.slice(0,6).map(r=>r.total),backgroundColor:'#087f8c'}]},{indexAxis:'y'});
+  makeChart('chartSexo','doughnut',{labels:['Hombres','Mujeres'],datasets:[{data:[DATA.general.poblacion.hombres,DATA.general.poblacion.mujeres],backgroundColor:['#2563eb','#7c3aed']}]},{scales:{x:{display:false},y:{display:false}}});
+  makeChart('chartTef','bar',{labels:DATA.fecundity.tef.map(r=>r.grupo),datasets:[{label:'TEF por 1.000 mujeres',data:DATA.fecundity.tef.map(r=>r.tef),backgroundColor:'#169b62'}]});
+  makeChart('chartTem','line',{labels:ages,datasets:[{label:'Hombres',data:DATA.ageMortality.map(r=>r.tasaH),borderColor:'#2563eb',tension:.25},{label:'Mujeres',data:DATA.ageMortality.map(r=>r.tasaM),borderColor:'#7c3aed',tension:.25},{label:'Total',data:DATA.ageMortality.map(r=>r.tasaTotal),borderColor:'#172033',borderDash:[4,4],tension:.25}]});
+  makeChart('chartCausas','bar',{labels:DATA.causes.slice(0,10).map(r=>topLabel(r.causa)),datasets:[{label:'Defunciones',data:DATA.causes.slice(0,10).map(r=>r.total),backgroundColor:'#c83b3b'}]},{indexAxis:'y'});
+  makeChart('chartVida','line',{labels:DATA.lifeTable.map(r=>r.edad),datasets:[{label:'lx supervivientes',data:DATA.lifeTable.map(r=>r.lx),borderColor:'#2563eb',yAxisID:'y',tension:.25},{label:'ex esperanza restante',data:DATA.lifeTable.map(r=>r.ex),borderColor:'#169b62',yAxisID:'y1',tension:.25}]},{scales:{y:{beginAtZero:true,position:'left'},y1:{beginAtZero:true,position:'right',grid:{drawOnChartArea:false}},x:{grid:{display:false}}}});
+}
+
+document.querySelectorAll('.nav-btn').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  btn.classList.add('active');
+  const id = btn.dataset.section;
+  document.getElementById(id).classList.add('active');
+  document.getElementById('currentCrumb').textContent = btn.textContent.trim();
+  document.getElementById('sidebar').classList.remove('open');
+  Object.values(charts).forEach(c=>c.resize());
+  if (id === 'mapas') setTimeout(initMap, 80);
+}));
+document.getElementById('menuBtn').addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('open'));
+document.getElementById('munSearch').addEventListener('input', e=>{
+  const q = e.target.value.trim().toLowerCase();
+  renderMunicipios(DATA.municipalities.filter(r=>r.codigoDane.includes(q) || r.municipio.toLowerCase().includes(q)));
+});
+
+let mapInstance, geoLayer;
+function initMap() {
+  if (!window.L) return;
+  if (!mapInstance) {
+    mapInstance = L.map('map', {zoomControl:true, preferCanvas:true});
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:12, attribution:'&copy; OpenStreetMap'}).addTo(mapInstance);
+    fetch('boyaca.geojson').then(r=>{
+      if(!r.ok) throw new Error('GeoJSON no encontrado');
+      return r.json();
+    }).then(geo=>{
+      geoLayer = L.geoJSON(geo, {style:()=>({color:'#2563eb',weight:2,fillColor:'#93c5fd',fillOpacity:.32}), onEachFeature:(feature, layer)=>layer.bindPopup(mapPopup())}).addTo(mapInstance);
+      mapInstance.fitBounds(geoLayer.getBounds(), {padding:[18,18]});
+      updateMapNote();
+    }).catch(()=>{
+      mapInstance.setView([5.55,-73.35], 8);
+      document.getElementById('mapNote').innerHTML = '<strong>Falta boyaca.geojson.</strong> Coloca un GeoJSON departamental simplificado junto a este HTML. El tablero está preparado para cargar una sola geometría y ajustar el zoom automáticamente con fitBounds().';
+    });
+  }
+  setTimeout(()=>mapInstance.invalidateSize(), 120);
+}
+function mapPopup() {
+  const mode = document.getElementById('mapMetric').value;
+  const g = DATA.general, f = DATA.fecundity;
+  if (mode === 'fecundidad') return `<b>Boyacá - Fecundidad</b><br>Nacimientos: ${fmt.format(g.nacimientos.total)}<br>TGF: ${dec(f.tgf,2)}<br>ISF: ${dec(f.isf,3)}`;
+  if (mode === 'mortalidad') return `<b>Boyacá - Mortalidad</b><br>Defunciones: ${fmt.format(g.defunciones.total)}<br>TBM: ${dec(g.tbm.total,2)}‰<br>TEM estándar: ${dec(g.temEstandarizada,2)}‰`;
+  return `<b>Boyacá</b><br>Población: ${fmt.format(g.poblacion.total)}<br>Nacimientos: ${fmt.format(g.nacimientos.total)}<br>Defunciones: ${fmt.format(g.defunciones.total)}`;
+}
+function updateMapNote() {
+  const mode = document.getElementById('mapMetric').value;
+  const labels = {
+    general:'Mapa general: población total, nacimientos y defunciones departamentales.',
+    fecundidad:'Mapa de fecundidad: nacimientos, TGF e ISF a nivel departamental.',
+    mortalidad:'Mapa de mortalidad: defunciones, TBM y TEM estandarizada a nivel departamental.'
+  };
+  document.getElementById('mapNote').textContent = labels[mode];
+  if (geoLayer) geoLayer.eachLayer(l=>l.setPopupContent(mapPopup()));
+}
+document.getElementById('mapMetric').addEventListener('change', updateMapNote);
+
+initStatic();
+</script>
+</body>
+</html>
